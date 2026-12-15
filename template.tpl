@@ -1442,12 +1442,24 @@ scenarios:
 - name: Applies a returning visitor's saved choice
   code: |-
     mock('copyFromWindow', () => undefined);
+    mock('localStorage', { getItem: () => JSON.stringify({ v: 1, websiteId: 'site1', enabled: true, commands: [
+      { region: null, consent: { analytics_storage: 'denied', ad_storage: 'denied' },
+        sources: { analytics_storage: 'COR3', ad_storage: 'COR5' } }
+    ] }) });
+    mock('getTimestampMillis', () => 1700000000000);
+    mock('getCookieValues', () => ['v=1&s=accepted&g=COR1%3A1%2CCOR3%3A1%2CCOR5%3A0&ts=1699999999000']);
+    runCode({ websiteId: 'site1' });
+    assertApi('setDefaultConsentState').wasCalled();
+    assertApi('updateConsentState').wasCalledWith({ analytics_storage: 'granted', ad_storage: 'denied' });
+- name: Keeps the defaults for a saved choice until the website's settings are saved
+  code: |-
+    mock('copyFromWindow', () => undefined);
     mock('localStorage', { getItem: () => null });
     mock('getTimestampMillis', () => 1700000000000);
     mock('getCookieValues', () => ['v=1&s=accepted&g=COR1%3A1%2CCOR3%3A1%2CCOR5%3A0&ts=1699999999000']);
     runCode({ websiteId: 'site1' });
     assertApi('setDefaultConsentState').wasCalled();
-    assertApi('updateConsentState').wasCalled();
+    assertApi('updateConsentState').wasNotCalled();
 - name: Leaves defaults to the Core GRC script in head
   code: |-
     mock('copyFromWindow', (key) => key === '__COREGRC_GCM_BOOTED__' || key === '__COREGRC_COOKIE_CONTROL_INLINE__');

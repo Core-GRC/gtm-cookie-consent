@@ -21,6 +21,10 @@ Setup guide: https://core-grc.com/docs/google-tag-manager
 - Loads the Core GRC banner, unless the Core GRC script is already in your website code.
 - Updates Consent Mode each time the visitor makes or changes a choice.
 
+## Consent group triggers (optional)
+
+Tags that aren't from Google, such as Meta Pixel, LinkedIn or Hotjar, don't follow Consent Mode. To fire them only when the visitor allows their consent group, import the triggers from [Core-GRC/gtm-consent-triggers](https://github.com/Core-GRC/gtm-consent-triggers).
+
 ## Permissions
 
 | Permission | Why |
